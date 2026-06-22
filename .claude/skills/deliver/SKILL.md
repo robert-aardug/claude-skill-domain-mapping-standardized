@@ -1,6 +1,6 @@
 ---
 name: deliver
-description: Generate the final Excel workbook for a completed domain 
+description: Generate the final Excel workbook for a completed domain
   mapping. Produces color-coded, formatted .xlsx output from CSV source
   files. Use after mapping is reviewed and approved.
 ---
@@ -12,7 +12,7 @@ Generate the Excel workbook from the CSV source files in
 ## Delivery Steps
 
 1. **Verify CSVs exist** in `mappings/data/{domain}/`. Each CSV
-   represents one sheet, named `ExactEntity-OdooModel.csv`.
+   represents one sheet, named `SourceEntity-OdooModel.csv`.
    If CSVs are missing, the mapping step was not completed — run
    /map first.
 
@@ -21,7 +21,7 @@ Generate the Excel workbook from the CSV source files in
    python generate_workbook.py {domain}
    ```
    This reads all CSVs in the domain folder, creates one sheet per CSV
-   (filename becomes the sheet title: `ExactEntity → OdooModel`),
+   (filename becomes the sheet title: `SourceEntity → OdooModel`),
    appends the Legend sheet, and saves to
    `mappings/{domain}_mapping.xlsx`.
 
@@ -37,6 +37,6 @@ general `generate_workbook.py` handles all domains.
 
 ## Present to User
 - Summary of key decisions
-- Notable asymmetries
+- Notable asymmetries between source ERP and Odoo
 - Open dependencies
 - Migration order recommendation

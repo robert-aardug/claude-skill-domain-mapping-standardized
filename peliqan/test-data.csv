@@ -1,0 +1,6 @@
+invoice_id,customer_name,invoice_date,amount,currency
+INV-001,Acme Corp,2026-01-15,"1,250.00",EUR
+INV-002,Global Trade BV,2026-02-03,"875.50",EUR
+INV-003,Northern Supplies,2026-02-18,"3,400.00",USD
+INV-004,Tech Solutions Ltd,2026-03-01,"220.75",EUR
+INV-005,Bright Logistics,2026-03-22,"14,800.00",GBP

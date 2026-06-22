@@ -18,26 +18,26 @@ general pipeline.
 Each table-pair mapping is one CSV file:
 
 - **Location:** `mappings/data/{domain}/`
-- **Filename:** `ExactEntity-OdooModel.csv`
-  - The first hyphen separates the Exact entity from the Odoo model
-    (Odoo model names may contain dots, e.g. `purchase.order.line`)
-  - `generate_workbook.py` converts this to sheet title `ExactEntity → OdooModel`
+- **Filename:** `SourceEntity-OdooModel.csv`
+  - The first hyphen separates the source entity from the Odoo model
+    (Odoo model names may contain dots, e.g. `account.move.line`)
+  - `generate_workbook.py` converts this to sheet title `SourceEntity → OdooModel`
   - Sheet order is alphabetical by filename
-- **Example:** `SubscriptionSubscriptions-sale.order.csv` → sheet "SubscriptionSubscriptions → sale.order"
+- **Example:** `CustomerInvoice-account.move.csv` → sheet "CustomerInvoice → account.move"
 
 ## Workbook Structure
 
 The deliverable for each mapping batch is an Excel workbook (.xlsx) with:
 
-1. **One sheet per Exact-to-Odoo table mapping**, named
-   `ExactEntity → OdooModel` (derived from CSV filename).
+1. **One sheet per source-to-Odoo table mapping**, named
+   `SourceEntity → OdooModel` (derived from CSV filename).
 
 2. **Eight columns per sheet:**
 
    | Column | Content |
    |---|---|
-   | Exact Field | The Exact field name (or "—" for Derived rows) |
-   | Exact Type | The Exact EDM type (or "—" for Derived rows) |
+   | Source Field | The source ERP field name (or "—" for Derived rows) |
+   | Source Type | The source field type (or "—" for Derived rows) |
    | Category | One of: Direct, Relational, Custom, Derived, Skip |
    | Odoo Field | Target Odoo field name, `x_aa_...` for Custom, or "—" for Skip |
    | Odoo Type | The raw Odoo field type (e.g. `many2one`, `char`, `selection`) |

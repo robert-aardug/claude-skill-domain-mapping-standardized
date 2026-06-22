@@ -12,10 +12,10 @@ against all criteria:
 
 ## Structural checks
 - [ ] CSVs exist in `mappings/data/{domain}/` with correct naming
-      (`ExactEntity-OdooModel.csv`)
+      (`SourceEntity-OdooModel.csv`)
 - [ ] Each CSV has the standard 8-column header:
-      Exact Field, Exact Type, Category, Odoo Field, Odoo Type, Odoo Model, Related Model, Notes
-- [ ] Every Exact field in every in-scope metadata table has a row
+      Source Field, Source Type, Category, Odoo Field, Odoo Type, Odoo Model, Related Model, Notes
+- [ ] Every source field in every in-scope metadata table has a row
 
 ## Classification checks
 - [ ] Every row has a Category assigned (Direct/Relational/Custom/Derived/Skip)
@@ -25,7 +25,7 @@ against all criteria:
 - [ ] Every Skip row has justification in Notes
 
 ## Completeness checks
-- [ ] x_aa_exact_id present on every target Odoo model
+- [ ] x_aa_source_id present on every target Odoo model
 - [ ] Cross-domain dependencies identified and documented in
       references/dependency-tracker.md
 - [ ] Migration order for domain's tables is clear

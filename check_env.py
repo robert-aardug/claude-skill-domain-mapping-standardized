@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Environment check for the Exact Online -> Odoo 18 mapping project.
+"""Environment check for the ERP to Odoo 18 mapping project.
 
 Run manually to verify the environment before starting work:
 
@@ -17,12 +17,10 @@ from pathlib import Path
 
 REQUIRED_PACKAGES: list[tuple[str, str]] = [
     ("openpyxl", "generate_workbook.py, format_workbooks.py"),
-    ("requests", "Exact_REST_API_scraper.py"),
-    ("bs4", "Exact_REST_API_scraper.py (pip package: beautifulsoup4)"),
 ]
 
 REQUIRED_DIRS: list[str] = [
-    "metadata/exact",
+    "metadata/source",
     "metadata/odoo",
     "mappings/data",
     "references",
@@ -42,7 +40,7 @@ REQUIRED_FILES: list[str] = [
     ".claude/skills/deliver/SKILL.md",
     "generate_workbook.py",
     "format_workbooks.py",
-    "Exact_REST_API_scraper.py",
+    "create_source_metadata.py",
 ]
 
 
@@ -52,8 +50,6 @@ def find_project_root() -> Path:
     for candidate in [here, *here.parents]:
         if (candidate / "CLAUDE.md").exists():
             return candidate
-    # Fallback: assume cwd is the root. The REQUIRED_FILES check will catch
-    # the mistake and surface a clear error to the user.
     return Path.cwd()
 
 
@@ -78,7 +74,7 @@ def main() -> int:
 
     bar = "=" * 60
     print(bar)
-    print("Exact Online to Odoo 18 mapping project")
+    print("ERP to Odoo 18 migration mapping project")
     print(f"Project root: {root}")
     print(f"Python:       {sys.version.split()[0]}")
     print(bar)
@@ -87,11 +83,11 @@ def main() -> int:
 
     if ok:
         print("Environment check: OK")
-        print("  - Python packages installed: openpyxl, requests, beautifulsoup4")
+        print("  - Python packages installed: openpyxl")
         print("  - Project structure: all required directories and files present")
         print("  - Skills available: /new-domain, /map, /quality-gate, /deliver")
         print()
-        print("Ready to work. Say hello, describe the domain you want to map,")
+        print("Ready to work. Describe the domain you want to map,")
         print("or invoke a skill directly with its slash command.")
         return 0
 
@@ -113,12 +109,11 @@ def main() -> int:
         for f in missing_files:
             print(f"  - {f}")
         print("  If CLAUDE.md or skill files are missing, you may have opened")
-        print("  Claude Code in the wrong directory. Confirm you are inside")
-        print("  the cloned Exact-Online-to-Odoo-18-domain-mapping repo.")
+        print("  Claude Code in the wrong directory.")
     print()
     print("The session will continue, but some workflows may fail until the")
     print("issues above are resolved.")
-    return 0  # informational only — never block the session
+    return 0
 
 
 if __name__ == "__main__":

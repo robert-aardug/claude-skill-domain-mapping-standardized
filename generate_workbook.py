@@ -6,14 +6,14 @@ Usage:
     python generate_workbook.py --all           # all domains
 
 CSV convention:
-    mappings/data/<domain>/ExactEntity-OdooModel.csv
+    mappings/data/<domain>/SourceEntity-OdooModel.csv
     Filename becomes the sheet title with " → " replacing the first "-":
-        CRMAccounts-res.partner.csv  →  sheet "CRMAccounts → res.partner"
+        CustomerInvoice-account.move.csv  →  sheet "CustomerInvoice → account.move"
 
     Sheet order is alphabetical by filename.
 
 Each CSV must have the standard 8-column header:
-    Exact Field, Exact Type, Category, Odoo Field, Odoo Type, Odoo Model, Related Model, Notes
+    Source Field, Source Type, Category, Odoo Field, Odoo Type, Odoo Model, Related Model, Notes
 """
 
 import argparse
@@ -34,7 +34,7 @@ DATA_DIR = os.path.join(MAPPINGS_DIR, "data")
 METADATA_DIR = os.path.join(os.path.dirname(__file__), "metadata")
 
 HEADERS = [
-    "Exact Field", "Exact Type", "Category",
+    "Source Field", "Source Type", "Category",
     "Odoo Field", "Odoo Type", "Odoo Model", "Related Model", "Notes"
 ]
 
@@ -42,13 +42,13 @@ LEGEND_ROWS = [
     ("Direct",     "Clear semantic equivalence, at most a type conversion."),
     ("Relational", "Maps to Odoo relational field; requires lookup/resolution."),
     ("Custom",     "No native Odoo equivalent; custom x_aa_ field created."),
-    ("Derived",    "No Exact source; computed, defaulted, or inferred."),
+    ("Derived",    "No source field; computed, defaulted, or inferred."),
     ("Skip",       "Not migrated (denormalized, obsolete, or system-managed)."),
 ]
 
-# Pattern: ExactEntity-OdooModel.csv (no numeric prefix required).
-# ExactEntity is matched non-greedily up to the first hyphen; the rest
-# (which may contain dots, e.g. "purchase.order.line") is the Odoo model.
+# Pattern: SourceEntity-OdooModel.csv (no numeric prefix required).
+# SourceEntity is matched non-greedily up to the first hyphen; the rest
+# (which may contain dots, e.g. "account.move.line") is the Odoo model.
 SHEET_NAME_RE = re.compile(
     r"^([^-]+)-(.+)\.csv$"
 )
@@ -58,43 +58,42 @@ def validate_mapping_filename(filename, domain):
     """Validate that mapping filename follows correct naming convention."""
     m = SHEET_NAME_RE.match(filename)
     if not m:
-        sys.exit(f"ERROR: filename '{filename}' does not match ExactEntity-OdooModel.csv convention.")
-    
-    exact_entity = m.group(1)
+        sys.exit(f"ERROR: filename '{filename}' does not match SourceEntity-OdooModel.csv convention.")
+
+    source_entity = m.group(1)
     odoo_model = m.group(2)
-    
-    # Check if Exact entity metadata exists
-    exact_metadata_path = os.path.join(METADATA_DIR, "exact", f"{exact_entity}.csv")
-    if not os.path.isfile(exact_metadata_path):
-        print(f"WARNING: Exact entity metadata file not found: {exact_metadata_path}")
-        print("This mapping may be using an entity that hasn't been scraped yet.")
-    
+
+    # Check if source entity metadata exists
+    source_metadata_path = os.path.join(METADATA_DIR, "source", f"{source_entity}.csv")
+    if not os.path.isfile(source_metadata_path):
+        print(f"WARNING: Source entity metadata file not found: {source_metadata_path}")
+        print("This mapping may be using an entity that hasn't been added yet.")
+
     # Check if Odoo model metadata exists
     odoo_metadata_path = os.path.join(METADATA_DIR, "odoo", f"{odoo_model}.csv")
     if not os.path.isfile(odoo_metadata_path):
         sys.exit(f"ERROR: Odoo model metadata file not found: {odoo_metadata_path}")
-    
-    return exact_entity, odoo_model
+
+    return source_entity, odoo_model
 
 
 def csv_to_sheet_name(filename):
-    """Convert CSV filename to sheet title.  e.g. CRMAccounts-res.partner.csv → CRMAccounts → res.partner"""
+    """Convert CSV filename to sheet title.
+    e.g. CustomerInvoice-account.move.csv → CustomerInvoice → account.move"""
     m = SHEET_NAME_RE.match(filename)
     if not m:
-        sys.exit(f"ERROR: filename '{filename}' does not match ExactEntity-OdooModel.csv convention.")
-    exact_entity = m.group(1)
+        sys.exit(f"ERROR: filename '{filename}' does not match SourceEntity-OdooModel.csv convention.")
+    source_entity = m.group(1)
     odoo_model = m.group(2)
     # Truncate long names to fit Excel's 31-character limit
-    full_title = f"{exact_entity} → {odoo_model}"
+    full_title = f"{source_entity} → {odoo_model}"
     if len(full_title) > 31:
-        # Try to abbreviate the Exact entity name first
-        if len(exact_entity) > 15:
-            exact_entity = exact_entity[:12] + "..."
-        # Then abbreviate the Odoo model if still too long
-        full_title = f"{exact_entity} → {odoo_model}"
+        if len(source_entity) > 15:
+            source_entity = source_entity[:12] + "..."
+        full_title = f"{source_entity} → {odoo_model}"
         if len(full_title) > 31 and len(odoo_model) > 10:
             odoo_model = odoo_model[:7] + "..."
-        full_title = f"{exact_entity} → {odoo_model}"
+        full_title = f"{source_entity} → {odoo_model}"
     return full_title
 
 
@@ -127,9 +126,8 @@ def generate_workbook(domain):
     first_sheet = True
 
     for csv_file in csv_files:
-        # Validate filename follows correct naming convention
-        exact_entity, odoo_model = validate_mapping_filename(csv_file, domain)
-        
+        source_entity, odoo_model = validate_mapping_filename(csv_file, domain)
+
         sheet_name = csv_to_sheet_name(csv_file)
         csv_path = os.path.join(domain_dir, csv_file)
         headers, rows = read_csv(csv_path)
@@ -171,7 +169,7 @@ def list_domains():
 
 def main():
     parser = argparse.ArgumentParser(description="Generate mapping workbooks from CSV source files.")
-    parser.add_argument("domain", nargs="?", help="Domain folder name (e.g. 'subscriptions')")
+    parser.add_argument("domain", nargs="?", help="Domain folder name (e.g. 'invoicing')")
     parser.add_argument("--all", action="store_true", help="Generate all domains")
     parser.add_argument("--list", action="store_true", help="List available domains")
     args = parser.parse_args()

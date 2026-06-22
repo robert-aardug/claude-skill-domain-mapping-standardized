@@ -45,8 +45,8 @@ THIN_BOTTOM = Border(bottom=Side(style="thin", color="FF000000"))
 
 # --- Column widths (A–H) ---
 COL_WIDTHS = {
-    "A": 25,    # Exact Field
-    "B": 14,    # Exact Type
+    "A": 25,    # Source Field
+    "B": 14,    # Source Type
     "C": 12.5,  # Category
     "D": 30,    # Odoo Field
     "E": 12.5,  # Odoo Type

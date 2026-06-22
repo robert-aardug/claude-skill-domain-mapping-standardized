@@ -14,19 +14,19 @@ description: Start mapping a new ERP domain. Guides through domain
 Establish how both systems model this domain before any field work.
 
 Determine:
-1. **Exact's data model**: primary business object, config/reference 
+1. **Source ERP's data model**: primary business object, config/reference
    tables, child/detail records, relationships
-2. **Odoo 18's data model**: primary model, expected data flow 
-   (e.g., quotation → confirmation → subscription), mandatory fields, 
+2. **Odoo 18's data model**: primary model, expected data flow
+   (e.g., quotation → confirmation → subscription), mandatory fields,
    computed state
 3. **Architectural asymmetries** — check for these common patterns:
-   - Exact standalone entity vs Odoo flags on broader entity
-   - Exact richer config than Odoo offers natively
-   - Exact denormalizes; Odoo uses relational lookups
+   - Source standalone entity vs Odoo flags on broader entity
+   - Source richer config than Odoo offers natively
+   - Source denormalizes; Odoo uses relational lookups
    - Odoo distributes across models without shared keyword
 
-Use your knowledge, but **always use web search** of official docs 
-for domain understanding. Ask the user for additional clarification 
+Use your knowledge, but **always use web search** of official Odoo docs
+for domain understanding. Ask the user for additional clarification
 or documentation excerpts as needed.
 
 ## Phase 2: Identify Tables and Models
@@ -35,7 +35,7 @@ Classify relevance:
 - **Secondary** — config/reference tables for resolving relations
 - **Tertiary** — reports, wizards, transient models (usually skip)
 
-Check: has any prior domain already mapped shared tables? 
+Check: has any prior domain already mapped shared tables?
 (Check /mappings/ for existing workbooks if available.)
 
 Agree on batch scope before requesting metadata.
@@ -44,12 +44,20 @@ Agree on batch scope before requesting metadata.
 Tell the user which metadata files are needed (primary tables first)
 and where to place them:
 
-- `/metadata/exact/{Service}{Endpoint}.csv` — camelCase service+endpoint, e.g. `CRMAccounts.csv`, `SalesInvoiceSalesInvoiceLines.csv`
-- `/metadata/odoo/{model.name}.csv` — exact Odoo model name, e.g. `res.partner.csv`, `account.payment.term.line.csv`
+- `/metadata/source/{EntityName}.csv` — one file per source table.
+  Use `python create_source_metadata.py {EntityName}` to generate the
+  blank template, then fill in Name, Type, and Description for each field.
+- `/metadata/odoo/{model.name}.csv` — exact Odoo model name,
+  e.g. `res.partner.csv`, `account.payment.term.line.csv`
 
-**From Exact**: Name, Type (EDM), Description — from REST API Reference
-**From Odoo**: Field Name, Field Type, Field Label, Field Help,
-Model, Related Model — from Settings → Technical → Database Structure...
+**Source metadata columns**: Name, Type, Description
+**Odoo metadata columns**: Field Name, Field Type, Field Label,
+  Field Help, Model, Related Model
+
+**How to extract Odoo metadata:**
+1. Activate Developer Mode in Odoo Settings.
+2. Go to Technical → Database Structure → Fields.
+3. Filter by Model Name, select all fields, export as CSV.
 
 Once the user confirms the files are in place, read them from the
 metadata folders to verify completeness before proceeding to /map.
